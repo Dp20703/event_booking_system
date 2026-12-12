@@ -4,6 +4,7 @@ import helmet from "helmet";
 
 import adminRoutes from "./routes/admin.routes";
 import authRoutes from "./routes/auth.routes";
+import bookingRoutes from "./routes/booking.routes";
 import eventRoutes from "./routes/event.routes";
 
 const app = express();
@@ -22,5 +23,6 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/events", eventRoutes);
+app.use("/api/bookings", bookingRoutes);
 
 export default app;
