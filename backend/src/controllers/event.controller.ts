@@ -2,7 +2,6 @@ import { Request, Response } from "express";
 import mongoose from "mongoose";
 
 import eventService from "../services/event.service";
-import { string } from "zod";
 
 const validateEventData = (data: any, isUpdate = false) => {
   const requiredFields = [
