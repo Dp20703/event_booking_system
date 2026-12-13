@@ -19,7 +19,7 @@ function AppRoutes() {
       <Route path="/register" element={<Register />} />
 
       {/* User bookings */}
-      <Route path="/my-bookings" element={<MyBookings />} />
+      <Route path="/bookings" element={<MyBookings />} />
 
       {/* 404 */}
       <Route path="*" element={<NotFound />} />
