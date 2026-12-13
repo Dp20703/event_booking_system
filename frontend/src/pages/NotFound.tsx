@@ -1,5 +1,5 @@
 const NotFound = () => {
-  return <div>NotFound</div>;
+  return <div className="min-h-screen p-8 text-4xl">NotFound</div>;
 };
 
 export default NotFound;

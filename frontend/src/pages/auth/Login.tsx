@@ -30,8 +30,14 @@ export default function Login() {
     try {
       setLoading(true);
       await login({ email: email.trim(), password });
+
       const from = location.state?.from || "/events";
-      navigate(from, { replace: true });
+      const bookingEventId = location.state?.bookingEventId;
+
+      navigate(from, {
+        replace: true,
+        state: bookingEventId ? { bookingEventId } : null,
+      });
     } catch (err) {
       setError(getErrorMessage(err, "Unable to sign in."));
     } finally {
