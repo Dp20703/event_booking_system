@@ -30,7 +30,7 @@ export default function Login() {
 
     try {
       setLoading(true);
-      await login(data);
+      await login({ email, password });
 
       const currentUser = await authService.getMe();
 

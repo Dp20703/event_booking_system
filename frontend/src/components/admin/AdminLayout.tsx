@@ -1,16 +1,13 @@
 import { useState } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 
+import { useAuth } from "../../context/AuthContext";
 import AdminHeader from "./AdminHeader";
 import AdminSidebar from "./AdminSidebar";
-import { useAuth } from "../../context/AuthContext";
 
 export default function AdminLayout() {
   const { user, loading } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  console.log("Admin user:", user);
-  console.log("Auth loading:", loading);
 
   // Wait until authentication is restored.
   if (loading) {

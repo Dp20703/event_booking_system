@@ -14,7 +14,15 @@ export interface AdminEvent {
 export interface AdminBooking {
   _id: string;
   user: { _id: string; name?: string; email?: string } | string;
-  event: { _id: string; name?: string; eventCode?: string; venue?: string; dateTime?: string } | string;
+  event:
+    | {
+        _id: string;
+        name?: string;
+        eventCode?: string;
+        venue?: string;
+        dateTime?: string;
+      }
+    | string;
   tickets: number;
   totalPrice: number;
   bookedAt: string;
@@ -51,8 +59,12 @@ export const adminService = {
     return (data.event ?? data.data ?? data) as AdminEvent;
   },
 
-  async updateEvent(id: string, payload: Partial<Omit<AdminEvent, "_id">>): Promise<AdminEvent> {
-    const { data } = await api.patch(`/events/${id}`, payload);
+  async updateEvent(
+    id: string,
+    payload: Partial<Omit<AdminEvent, "_id">>,
+  ): Promise<AdminEvent> {
+    const { data } = await api.put(`/events/${id}`, payload);
+    console.log("RES update:", data);
     return (data.event ?? data.data ?? data) as AdminEvent;
   },
 
@@ -65,7 +77,8 @@ export const adminService = {
   },
 
   async getBookings(): Promise<AdminBooking[]> {
-    const { data } = await api.get("/bookings");
+    const { data } = await api.get("/events/bookings");
+    console.log("GET bookings:", data);
     return unwrapList<AdminBooking>(data, ["bookings", "data"]);
   },
 

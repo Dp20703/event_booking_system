@@ -1,6 +1,7 @@
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
+import morgan from "morgan";
 
 import adminRoutes from "./routes/admin.routes";
 import authRoutes from "./routes/auth.routes";
@@ -12,6 +13,7 @@ const app = express();
 app.use(helmet());
 app.use(express.json());
 app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
+app.use(morgan("dev"));
 
 app.get("/api/health", (req, res) => {
   res.status(200).json({
