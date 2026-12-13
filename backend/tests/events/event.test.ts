@@ -1,11 +1,11 @@
-import request from "supertest";
-import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
 import { MongoMemoryServer } from "mongodb-memory-server";
+import mongoose from "mongoose";
+import request from "supertest";
 
 import app from "../../src/app";
-import User from "../../src/models/user.model";
 import Event from "../../src/models/event.model";
+import User from "../../src/models/user.model";
 
 let mongoServer: MongoMemoryServer;
 let adminToken: string;
@@ -65,6 +65,7 @@ describe("Event API", () => {
     );
   });
 
+  // create an event
   describe("POST /api/events", () => {
     it("should create an event as admin", async () => {
       const response = await request(app)
@@ -127,6 +128,7 @@ describe("Event API", () => {
     });
   });
 
+  // get all events
   describe("GET /api/events", () => {
     it("should return all events to a normal user", async () => {
       await Event.create(validEvent);
@@ -166,6 +168,7 @@ describe("Event API", () => {
     });
   });
 
+  // create an event by Id
   describe("GET /api/events/:id", () => {
     it("should return one event by ID", async () => {
       const event = await Event.create(validEvent);
@@ -197,6 +200,7 @@ describe("Event API", () => {
     });
   });
 
+  // update event by Id
   describe("PUT /api/events/:id", () => {
     it("should update an event as admin", async () => {
       const event = await Event.create(validEvent);
@@ -248,6 +252,7 @@ describe("Event API", () => {
     });
   });
 
+  // delete event by Id
   describe("DELETE /api/events/:id", () => {
     it("should delete an event as admin", async () => {
       const event = await Event.create(validEvent);
@@ -278,6 +283,214 @@ describe("Event API", () => {
         .set("Authorization", `Bearer ${adminToken}`);
 
       expect(response.status).toBe(404);
+    });
+  });
+
+  // add sets to event by Admin
+  describe("POST /api/events/:id/add-seats", () => {
+    it("should add seats to an event as admin", async () => {
+      const event = await Event.create(validEvent);
+
+      const response = await request(app)
+        .post(`/api/events/${event._id}/add-seats`)
+        .set("Authorization", `Bearer ${adminToken}`)
+        .send({ seats: 50 });
+
+      expect(response.status).toBe(200);
+      expect(response.body.event.seatsAvailable).toBe(150);
+
+      const updatedEvent = await Event.findById(event._id);
+      expect(updatedEvent!.seatsAvailable).toBe(150);
+    });
+
+    it("should reject adding seats by normal users", async () => {
+      const event = await Event.create(validEvent);
+
+      const response = await request(app)
+        .post(`/api/events/${event._id}/add-seats`)
+        .set("Authorization", `Bearer ${userToken}`)
+        .send({ seats: 50 });
+
+      expect(response.status).toBe(403);
+    });
+
+    it("should reject requests without authentication", async () => {
+      const event = await Event.create(validEvent);
+
+      const response = await request(app)
+        .post(`/api/events/${event._id}/add-seats`)
+        .send({ seats: 50 });
+
+      expect(response.status).toBe(401);
+    });
+
+    it("should reject zero or negative seats", async () => {
+      const event = await Event.create(validEvent);
+
+      for (const seats of [0, -10]) {
+        const response = await request(app)
+          .post(`/api/events/${event._id}/add-seats`)
+          .set("Authorization", `Bearer ${adminToken}`)
+          .send({ seats });
+
+        expect(response.status).toBe(400);
+      }
+    });
+
+    it("should reject decimal seats", async () => {
+      const event = await Event.create(validEvent);
+
+      const response = await request(app)
+        .post(`/api/events/${event._id}/add-seats`)
+        .set("Authorization", `Bearer ${adminToken}`)
+        .send({ seats: 2.5 });
+
+      expect(response.status).toBe(400);
+    });
+
+    it("should return 404 for a nonexistent event", async () => {
+      const id = new mongoose.Types.ObjectId();
+
+      const response = await request(app)
+        .post(`/api/events/${id}/add-seats`)
+        .set("Authorization", `Bearer ${adminToken}`)
+        .send({ seats: 50 });
+
+      expect(response.status).toBe(404);
+    });
+
+    it("should reject an invalid event ID", async () => {
+      const response = await request(app)
+        .post("/api/events/invalid-id/add-seats")
+        .set("Authorization", `Bearer ${adminToken}`)
+        .send({ seats: 50 });
+
+      expect(response.status).toBe(400);
+    });
+  });
+
+  // search events
+  describe("GET /api/events/search", () => {
+    beforeEach(async () => {
+      await Event.create([
+        {
+          ...validEvent,
+          eventCode: "SEARCH001",
+          name: "React Developer Meetup",
+          venue: "Ahmedabad",
+          category: "Technology",
+          dateTime: "2027-06-15T10:00:00.000Z",
+          price: 300,
+        },
+        {
+          ...validEvent,
+          eventCode: "SEARCH002",
+          name: "Java Conference",
+          venue: "Surat",
+          category: "Technology",
+          dateTime: "2027-08-20T10:00:00.000Z",
+          price: 800,
+        },
+        {
+          ...validEvent,
+          eventCode: "SEARCH003",
+          name: "Music Festival",
+          venue: "Ahmedabad",
+          category: "Music",
+          dateTime: "2027-10-10T10:00:00.000Z",
+          price: 1500,
+        },
+      ]);
+    });
+
+    it("should search events by name", async () => {
+      const response = await request(app)
+        .get("/api/events/search?name=React")
+        .set("Authorization", `Bearer ${userToken}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body.events).toHaveLength(1);
+      expect(response.body.events[0].name).toBe("React Developer Meetup");
+    });
+
+    it("should search events by venue", async () => {
+      const response = await request(app)
+        .get("/api/events/search?venue=Ahmedabad")
+        .set("Authorization", `Bearer ${userToken}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body.events).toHaveLength(2);
+    });
+
+    it("should search events by category", async () => {
+      const response = await request(app)
+        .get("/api/events/search?category=Music")
+        .set("Authorization", `Bearer ${userToken}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body.events).toHaveLength(1);
+    });
+
+    it("should filter events by date range", async () => {
+      const response = await request(app)
+        .get("/api/events/search?startDate=2027-07-01&endDate=2027-09-01")
+        .set("Authorization", `Bearer ${userToken}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body.events).toHaveLength(1);
+      expect(response.body.events[0].name).toBe("Java Conference");
+    });
+
+    it("should filter events by price range", async () => {
+      const response = await request(app)
+        .get("/api/events/search?minPrice=200&maxPrice=900")
+        .set("Authorization", `Bearer ${userToken}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body.events).toHaveLength(2);
+    });
+
+    it("should combine multiple filters", async () => {
+      const response = await request(app)
+        .get(
+          "/api/events/search?venue=Ahmedabad&category=Technology&maxPrice=500",
+        )
+        .set("Authorization", `Bearer ${userToken}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body.events).toHaveLength(1);
+      expect(response.body.events[0].name).toBe("React Developer Meetup");
+    });
+
+    it("should return an empty array when no events match", async () => {
+      const response = await request(app)
+        .get("/api/events/search?name=Nonexistent")
+        .set("Authorization", `Bearer ${userToken}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body.events).toEqual([]);
+    });
+
+    it("should reject invalid price ranges", async () => {
+      const response = await request(app)
+        .get("/api/events/search?minPrice=1000&maxPrice=100")
+        .set("Authorization", `Bearer ${userToken}`);
+
+      expect(response.status).toBe(400);
+    });
+
+    it("should reject invalid date ranges", async () => {
+      const response = await request(app)
+        .get("/api/events/search?startDate=invalid&endDate=2027-09-01")
+        .set("Authorization", `Bearer ${userToken}`);
+
+      expect(response.status).toBe(400);
+    });
+
+    it("should reject unauthenticated search requests", async () => {
+      const response = await request(app).get("/api/events/search?name=React");
+
+      expect(response.status).toBe(401);
     });
   });
 });

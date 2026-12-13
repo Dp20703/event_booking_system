@@ -1,10 +1,12 @@
 import { Router } from "express";
 
 import {
+  addSeats,
   createEvent,
   deleteEvent,
   getAllEvents,
   getEventById,
+  searchEvents,
   updateEvent,
 } from "../controllers/event.controller";
 
@@ -18,10 +20,14 @@ router.use(authenticate);
 
 // Normal users and admins can view events.
 router.get("/", getAllEvents);
+
+// Search events (must be before /:id).
+router.get("/search", searchEvents);
 router.get("/:id", getEventById);
 
-// Only admins can modify events.
+// Admin-only operations.
 router.post("/", authorizeAdmin, createEvent);
+router.post("/:id/add-seats", authorizeAdmin, addSeats);
 router.put("/:id", authorizeAdmin, updateEvent);
 router.delete("/:id", authorizeAdmin, deleteEvent);
 

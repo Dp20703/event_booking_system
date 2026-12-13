@@ -79,6 +79,39 @@ const validateEventData = (data: any, isUpdate = false) => {
   return true;
 };
 
+const parseDate = (
+  value: string | undefined,
+  isEndDate = false,
+): Date | null | undefined => {
+  if (!value) return undefined;
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return null;
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const [year, month, day] = value.split("-").map(Number);
+
+    const normalized = new Date(Date.UTC(year, month - 1, day));
+
+    if (
+      normalized.getUTCFullYear() !== year ||
+      normalized.getUTCMonth() !== month - 1 ||
+      normalized.getUTCDate() !== day
+    ) {
+      return null;
+    }
+
+    if (isEndDate) {
+      normalized.setUTCHours(23, 59, 59, 999);
+    }
+
+    return normalized;
+  }
+
+  return date;
+};
+
 const isValidId = (id: string) => mongoose.isValidObjectId(id);
 
 export const createEvent = async (req: Request, res: Response) => {
@@ -218,6 +251,141 @@ export const deleteEvent = async (req: Request, res: Response) => {
       message: "Event deleted successfully",
     });
   } catch {
+    return res.status(500).json({
+      message: "Something went wrong",
+    });
+  }
+};
+
+export const addSeats = async (req: Request, res: Response) => {
+  try {
+    const eventId = req.params.id;
+
+    if (typeof eventId !== "string" || !isValidId(eventId)) {
+      return res.status(400).json({
+        message: "Invalid event ID",
+      });
+    }
+
+    const { seats } = req.body;
+
+    if (
+      !req.body ||
+      typeof req.body !== "object" ||
+      Array.isArray(req.body) ||
+      !Number.isInteger(seats) ||
+      seats <= 0 ||
+      Object.keys(req.body).length !== 1
+    ) {
+      return res.status(400).json({
+        message: "Seats must be a positive integer",
+      });
+    }
+
+    const event = await eventService.addSeats(eventId, seats);
+
+    if (!event) {
+      return res.status(404).json({
+        message: "Event not found",
+      });
+    }
+
+    return res.status(200).json({
+      message: "Seats added successfully",
+      event,
+    });
+  } catch (error) {
+    console.error("Add seats error:", error);
+
+    return res.status(500).json({
+      message: "Something went wrong",
+    });
+  }
+};
+
+export const searchEvents = async (req: Request, res: Response) => {
+  try {
+    const { name, venue, category, startDate, endDate, minPrice, maxPrice } =
+      req.query;
+
+    // Validate string filters.
+    const stringFilters = [name, venue, category, startDate, endDate];
+
+    if (
+      stringFilters.some(
+        (value) => value !== undefined && typeof value !== "string",
+      )
+    ) {
+      return res.status(400).json({
+        message: "Invalid search parameters",
+      });
+    }
+
+    // Parse dates.
+    const parsedStartDate = parseDate(startDate as string | undefined);
+    const parsedEndDate = parseDate(endDate as string | undefined, true);
+
+    if (parsedStartDate === null || parsedEndDate === null) {
+      return res.status(400).json({
+        message: "Invalid date range",
+      });
+    }
+
+    // Parse prices.
+    const parsePrice = (value: string | undefined) => {
+      if (value === undefined) return undefined;
+
+      if (value.trim() === "") return null;
+
+      const number = Number(value);
+
+      if (!Number.isFinite(number) || number < 0) {
+        return null;
+      }
+
+      return number;
+    };
+
+    const parsedMinPrice = parsePrice(minPrice as string | undefined);
+    const parsedMaxPrice = parsePrice(maxPrice as string | undefined);
+
+    if (
+      parsedMinPrice === null ||
+      parsedMaxPrice === null ||
+      (parsedMinPrice !== undefined &&
+        parsedMaxPrice !== undefined &&
+        parsedMinPrice > parsedMaxPrice)
+    ) {
+      return res.status(400).json({
+        message: "Invalid price range",
+      });
+    }
+
+    // Validate date range.
+    if (parsedStartDate && parsedEndDate && parsedStartDate > parsedEndDate) {
+      return res.status(400).json({
+        message: "Start date cannot be after end date",
+      });
+    }
+
+    // Search events.
+    const events = await eventService.searchEvents({
+      name: name as string | undefined,
+      venue: venue as string | undefined,
+      category: category as string | undefined,
+      startDate: parsedStartDate || undefined,
+      endDate: parsedEndDate || undefined,
+      minPrice: parsedMinPrice === null ? undefined : parsedMinPrice,
+      maxPrice: parsedMaxPrice === null ? undefined : parsedMaxPrice,
+    });
+
+    return res.status(200).json({
+      count: events.length,
+      events,
+    });
+  } catch (error) {
+    console.error("Search events error:", error);
+
     return res.status(500).json({
       message: "Something went wrong",
     });
