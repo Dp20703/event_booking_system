@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { getErrorMessage } from "../../utils/error";
 
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -29,7 +30,8 @@ export default function Login() {
     try {
       setLoading(true);
       await login({ email: email.trim(), password });
-      navigate("/events");
+      const from = location.state?.from || "/events";
+      navigate(from, { replace: true });
     } catch (err) {
       setError(getErrorMessage(err, "Unable to sign in."));
     } finally {

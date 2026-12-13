@@ -15,9 +15,6 @@ import { authenticate } from "../middleware/auth.middleware";
 
 const router = Router();
 
-// All event routes require authentication.
-router.use(authenticate);
-
 // Normal users and admins can view events.
 router.get("/", getAllEvents);
 
@@ -26,9 +23,9 @@ router.get("/search", searchEvents);
 router.get("/:id", getEventById);
 
 // Admin-only operations.
-router.post("/", authorizeAdmin, createEvent);
-router.post("/:id/add-seats", authorizeAdmin, addSeats);
-router.put("/:id", authorizeAdmin, updateEvent);
-router.delete("/:id", authorizeAdmin, deleteEvent);
+router.post("/", authenticate, authorizeAdmin, createEvent);
+router.post("/:id/add-seats", authenticate, authorizeAdmin, addSeats);
+router.put("/:id", authenticate, authorizeAdmin, updateEvent);
+router.delete("/:id", authenticate, authorizeAdmin, deleteEvent);
 
 export default router;

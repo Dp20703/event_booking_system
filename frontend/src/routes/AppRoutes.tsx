@@ -9,7 +9,7 @@ import NotFound from "../pages/NotFound";
 function AppRoutes() {
   return (
     <Routes>
-      <Route path="/events" element={<Events />} />
+      <Route path="/" element={<Events />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/my-bookings" element={<MyBookings />} />
