@@ -10,6 +10,7 @@ import Register from "../pages/auth/Register";
 import MyBookings from "../pages/bookings/MyBookings";
 import Events from "../pages/events/Events";
 import NotFound from "../pages/NotFound";
+import ProtectedRoute from "./ProtectedRoute";
 
 function AppRoutes() {
   return (
@@ -24,7 +25,14 @@ function AppRoutes() {
       <Route path="/register" element={<Register />} />
 
       {/* User bookings */}
-      <Route path="/bookings" element={<MyBookings />} />
+      <Route
+        path="/bookings"
+        element={
+          <ProtectedRoute allowedRoles={["user"]}>
+            <MyBookings />
+          </ProtectedRoute>
+        }
+      />
 
       {/* Admin Routes */}
       <Route path="/admin" element={<AdminLayout />}>

@@ -10,8 +10,11 @@ const createAdmin = async () => {
   try {
     await mongoose.connect(process.env.MONGODB_URI!);
 
-    const email = "admin@example.com";
-    const password = "Admin@123";
+    // Set ADMIN_EMAIL / ADMIN_PASSWORD to choose your own credentials.
+    const email = (
+      process.env.ADMIN_EMAIL ?? "admin@example.com"
+    ).toLowerCase();
+    const password = process.env.ADMIN_PASSWORD ?? "Admin@123";
 
     const existingAdmin = await User.findOne({ email });
 
@@ -31,7 +34,6 @@ const createAdmin = async () => {
 
     console.log("Admin account created successfully");
     console.log("Email:", email);
-    console.log("Password:", password);
   } catch (error) {
     console.error("Error creating admin:", error);
     process.exitCode = 1;

@@ -12,7 +12,7 @@ import type { LoginInput, RegisterInput, User } from "../types/auth.types";
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  login: (data: LoginInput) => Promise<void>;
+  login: (data: LoginInput) => Promise<User>;
   register: (data: RegisterInput) => Promise<void>;
   logout: () => void;
 }
@@ -51,6 +51,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     localStorage.setItem("token", result.token);
     setUser(result.user);
+
+    return result.user;
   };
 
   const register = async (data: RegisterInput) => {

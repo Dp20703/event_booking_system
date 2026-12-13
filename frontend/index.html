@@ -3,9 +3,36 @@
 
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+  <title>Evently – Discover &amp; Book Events</title>
+  <meta name="description" content="Discover concerts, conferences, sports and theatre events and book your tickets with Evently." />
+  <meta name="theme-color" content="#7c3aed" />
+
+  <!-- Icons -->
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Evently</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <!-- Social sharing -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Evently – Discover &amp; Book Events" />
+  <meta property="og:description" content="Find your next unforgettable event and book tickets in a few clicks." />
+  <meta property="og:image" content="/icon-512.png" />
+
+  <!-- Apply the saved theme before first paint (prevents a flash) -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        var dark = saved
+          ? saved === "dark"
+          : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        if (dark) document.documentElement.classList.add("dark");
+      } catch (e) {}
+    })();
+  </script>
 </head>
 
 <body>

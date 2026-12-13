@@ -176,7 +176,7 @@ export default function Events() {
   useEffect(() => {
     const bookingEventId = location.state?.bookingEventId;
 
-    if (!user || !bookingEventId || loading) return;
+    if (!user || user.role === "admin" || !bookingEventId || loading) return;
 
     const event = events.find((item) => item._id === bookingEventId);
 
@@ -198,8 +198,15 @@ export default function Events() {
     navigate,
   ]);
 
+  const canBook = user?.role !== "admin";
+
   // Handle Book Now.
   const handleBook = (event: IEvent) => {
+    if (user?.role === "admin") {
+      toast.error("Admin accounts cannot book tickets.");
+      return;
+    }
+
     if (event._id.startsWith("mock-")) {
       toast.warning("Sample events cannot be booked.");
       return;
@@ -279,10 +286,11 @@ export default function Events() {
           onBook={handleBook}
           onRetry={fetchEvents}
           onReset={clearFilters}
+          canBook={canBook}
         />
       </main>
 
-      {selectedEvent && user && (
+      {selectedEvent && user && user.role !== "admin" && (
         <BookingDialog
           event={selectedEvent}
           user={user}

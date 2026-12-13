@@ -56,35 +56,35 @@ export default function Register() {
   };
 
   const inputClass =
-    "w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20";
+    "w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20";
 
   return (
-    <div className="min-h-screen bg-slate-950 px-6 py-10 text-white">
-      <div className="mx-auto grid min-h-[85vh] max-w-6xl overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/50 shadow-2xl lg:grid-cols-2">
+    <div className="flex min-h-dvh items-center justify-center bg-slate-950 p-3 text-white sm:p-6">
+      <div className="grid w-full max-w-5xl overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/50 shadow-2xl sm:rounded-3xl lg:min-h-[560px] lg:grid-cols-2">
         {/* Register form */}
-        <div className="flex items-center justify-center px-6 py-12 sm:px-12">
+        <div className="flex items-center justify-center px-5 py-6 sm:px-10 sm:py-8">
           <div className="w-full max-w-md">
             <Link to="/events" className="text-2xl font-black">
               Event<span className="text-violet-400">ly.</span>
             </Link>
 
-            <div className="mb-7 mt-10">
+            <div className="mb-5 mt-5">
               <p className="mb-3 text-sm font-semibold text-violet-400">
                 JOIN THE EXPERIENCE
               </p>
 
-              <h1 className="text-3xl font-bold">Create your account</h1>
+              <h1 className="text-2xl font-bold sm:text-3xl">Create your account</h1>
 
               <p className="mt-2 text-slate-400">
                 Sign up to discover and book amazing events.
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+            <form onSubmit={handleSubmit} className="space-y-3" noValidate>
               <div>
                 <label
                   htmlFor="register-name"
-                  className="mb-2 block text-sm font-medium"
+                  className="mb-1.5 block text-sm font-medium"
                 >
                   Full name
                 </label>
@@ -102,7 +102,7 @@ export default function Register() {
               <div>
                 <label
                   htmlFor="register-email"
-                  className="mb-2 block text-sm font-medium"
+                  className="mb-1.5 block text-sm font-medium"
                 >
                   Email address
                 </label>
@@ -118,10 +118,11 @@ export default function Register() {
                 />
               </div>
 
+              <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label
                   htmlFor="register-password"
-                  className="mb-2 block text-sm font-medium"
+                  className="mb-1.5 block text-sm font-medium"
                 >
                   Password
                 </label>
@@ -140,7 +141,7 @@ export default function Register() {
               <div>
                 <label
                   htmlFor="confirm-password"
-                  className="mb-2 block text-sm font-medium"
+                  className="mb-1.5 block text-sm font-medium"
                 >
                   Confirm password
                 </label>
@@ -154,6 +155,7 @@ export default function Register() {
                   autoComplete="new-password"
                   className={inputClass}
                 />
+              </div>
               </div>
 
               {error && (
@@ -174,7 +176,7 @@ export default function Register() {
               </button>
             </form>
 
-            <p className="mt-6 text-center text-sm text-slate-400">
+            <p className="mt-4 text-center text-sm text-slate-400">
               Already have an account?{" "}
               <Link
                 to="/login"

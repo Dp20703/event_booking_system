@@ -64,7 +64,6 @@ export const adminService = {
     payload: Partial<Omit<AdminEvent, "_id">>,
   ): Promise<AdminEvent> {
     const { data } = await api.put(`/events/${id}`, payload);
-    console.log("RES update:", data);
     return (data.event ?? data.data ?? data) as AdminEvent;
   },
 
@@ -78,7 +77,6 @@ export const adminService = {
 
   async getBookings(): Promise<AdminBooking[]> {
     const { data } = await api.get("/admin/bookings");
-    console.log("GET bookings:", data);
     return unwrapList<AdminBooking>(data, ["bookings", "data"]);
   },
 

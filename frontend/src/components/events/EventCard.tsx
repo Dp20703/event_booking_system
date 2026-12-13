@@ -3,6 +3,7 @@ import type { IEvent } from "../../types/event.types";
 interface EventCardProps {
   event: IEvent;
   onBook: (event: IEvent) => void;
+  canBook?: boolean;
 }
 
 const categoryColors: Record<string, string> = {
@@ -12,7 +13,11 @@ const categoryColors: Record<string, string> = {
   theatre: "bg-purple-100 text-purple-700",
 };
 
-export default function EventCard({ event, onBook }: EventCardProps) {
+export default function EventCard({
+  event,
+  onBook,
+  canBook = true,
+}: EventCardProps) {
   const soldOut = event.seatsAvailable <= 0;
 
   const formattedDate = new Date(event.dateTime).toLocaleString("en-IN", {
@@ -34,7 +39,7 @@ export default function EventCard({ event, onBook }: EventCardProps) {
           <span
             className={`rounded-full px-3 py-1 text-xs font-bold capitalize ${
               categoryColors[event.category.toLowerCase()] ||
-              "bg-slate-100 text-slate-700"
+              "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200"
             }`}
           >
             {event.category}
@@ -62,14 +67,20 @@ export default function EventCard({ event, onBook }: EventCardProps) {
             </p>
           </div>
 
-          <button
-            type="button"
-            disabled={soldOut}
-            onClick={() => onBook(event)}
-            className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:bg-slate-400"
-          >
-            {soldOut ? "Sold Out" : "Book Now"}
-          </button>
+          {canBook ? (
+            <button
+              type="button"
+              disabled={soldOut}
+              onClick={() => onBook(event)}
+              className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:cursor-not-allowed disabled:bg-slate-400"
+            >
+              {soldOut ? "Sold Out" : "Book Now"}
+            </button>
+          ) : (
+            <span className="text-xs font-medium text-slate-500">
+              Admins can't book
+            </span>
+          )}
         </div>
       </div>
     </article>

@@ -23,7 +23,7 @@ export default function AdminSidebar({ open, onClose }: Props) {
             <p className="text-lg font-black tracking-tight">Event<span className="text-violet-600">Admin</span></p>
             <p className="text-xs text-slate-500">Management panel</p>
           </div>
-          <button onClick={onClose} className="rounded-lg p-2 hover:bg-slate-100 lg:hidden" aria-label="Close menu"><X size={18} /></button>
+          <button onClick={onClose} className="rounded-lg p-2 hover:bg-slate-100 dark:hover:bg-slate-800 lg:hidden" aria-label="Close menu"><X size={18} /></button>
         </div>
         <nav className="flex-1 space-y-1 p-3">
           {links.map(({ to, label, icon: Icon, end }) => (

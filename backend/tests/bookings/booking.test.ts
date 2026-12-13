@@ -21,7 +21,7 @@ const validEvent = {
   eventCode: "BOOK001",
   name: "Node.js Conference",
   venue: "Ahmedabad",
-  category: "Technology",
+  category: "conference",
   dateTime: "2027-06-15T10:00:00.000Z",
   price: 500,
   seatsAvailable: 10,
@@ -99,6 +99,29 @@ describe("Booking API", () => {
 
     const event = await Event.create(validEvent);
     eventId = event._id as mongoose.Types.ObjectId;
+  });
+
+  describe("Admin restrictions", () => {
+    it("should not let an admin book tickets", async () => {
+      const response = await request(app)
+        .post("/api/bookings")
+        .set("Authorization", `Bearer ${adminToken}`)
+        .send(createBooking(2));
+
+      expect(response.status).toBe(403);
+      expect(await Booking.countDocuments()).toBe(0);
+
+      const event = await Event.findById(eventId);
+      expect(event!.seatsAvailable).toBe(10);
+    });
+
+    it("should not give an admin a personal booking list", async () => {
+      const response = await request(app)
+        .get("/api/bookings/my")
+        .set("Authorization", `Bearer ${adminToken}`);
+
+      expect(response.status).toBe(403);
+    });
   });
 
   describe("POST /api/bookings", () => {

@@ -32,7 +32,13 @@ describe("Login page", () => {
 
   it("logs in with valid credentials", async () => {
     const user = userEvent.setup();
-    login.mockResolvedValue(undefined);
+    login.mockResolvedValue({
+      id: "1",
+      name: "Test",
+      email: "user@example.com",
+      role: "user",
+      createdAt: "",
+    });
 
     renderPage(<Login />);
 

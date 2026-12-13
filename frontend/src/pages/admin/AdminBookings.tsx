@@ -17,7 +17,7 @@ export default function AdminBookings() {
       })
       .catch(() => {
         if (active)
-          toast.error("Unable to load bookings. Check GET /bookings.");
+          toast.error("Unable to load bookings. Please try again.");
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -26,7 +26,6 @@ export default function AdminBookings() {
       active = false;
     };
   }, []);
-  console.log("Admin Bookings", bookings);
   const filtered = bookings.filter((b) => {
     const user =
       typeof b.user === "object"

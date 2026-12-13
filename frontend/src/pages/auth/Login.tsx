@@ -1,4 +1,3 @@
-import authService from "@/services/auth.service";
 import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
@@ -30,15 +29,25 @@ export default function Login() {
 
     try {
       setLoading(true);
-      await login({ email, password });
+      const loggedInUser = await login({ email, password });
 
-      const currentUser = await authService.getMe();
-
-      if (currentUser.role === "admin") {
-        navigate("/admin");
-      } else {
-        navigate("/events");
+      if (loggedInUser.role === "admin") {
+        navigate("/admin", { replace: true });
+        return;
       }
+
+      // Return to the page (and pending booking) the user came from.
+      const state = location.state as {
+        from?: string;
+        bookingEventId?: string;
+      } | null;
+
+      navigate(state?.from ?? "/events", {
+        replace: true,
+        state: state?.bookingEventId
+          ? { bookingEventId: state.bookingEventId }
+          : null,
+      });
     } catch (err) {
       setError(getErrorMessage(err, "Unable to sign in."));
     } finally {
@@ -47,8 +56,8 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white">
-      <div className="grid min-h-screen lg:grid-cols-2">
+    <div className="flex min-h-dvh items-center justify-center bg-slate-950 p-3 text-white sm:p-6">
+      <div className="grid w-full max-w-5xl overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/50 shadow-2xl sm:rounded-3xl lg:min-h-[560px] lg:grid-cols-2">
         {/* Left visual section */}
         <div className="relative hidden overflow-hidden lg:block">
           <img
@@ -88,7 +97,7 @@ export default function Login() {
         </div>
 
         {/* Login form */}
-        <div className="flex items-center justify-center px-6 py-12">
+        <div className="flex items-center justify-center px-5 py-6 sm:px-10 sm:py-8">
           <div className="w-full max-w-md">
             <Link
               to="/events"
@@ -97,7 +106,7 @@ export default function Login() {
               Event<span className="text-violet-400">ly.</span>
             </Link>
 
-            <div className="mb-8 mt-10 lg:mt-0">
+            <div className="mb-6 mt-6 lg:mt-0">
               <p className="mb-3 text-sm font-semibold text-violet-400">
                 WELCOME BACK
               </p>
@@ -109,11 +118,11 @@ export default function Login() {
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
               <div>
                 <label
                   htmlFor="login-email"
-                  className="mb-2 block text-sm font-medium"
+                  className="mb-1.5 block text-sm font-medium"
                 >
                   Email address
                 </label>
@@ -125,14 +134,14 @@ export default function Login() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   autoComplete="email"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="login-password"
-                  className="mb-2 block text-sm font-medium"
+                  className="mb-1.5 block text-sm font-medium"
                 >
                   Password
                 </label>
@@ -144,7 +153,7 @@ export default function Login() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
                   autoComplete="current-password"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
                 />
               </div>
 
@@ -166,7 +175,7 @@ export default function Login() {
               </button>
             </form>
 
-            <p className="mt-8 text-center text-sm text-slate-400">
+            <p className="mt-6 text-center text-sm text-slate-400">
               Don't have an account?{" "}
               <Link
                 to="/register"

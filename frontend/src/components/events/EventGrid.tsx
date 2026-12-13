@@ -8,6 +8,7 @@ interface EventGridProps {
   onBook: (event: IEvent) => void;
   onRetry: () => void;
   onReset: () => void;
+  canBook?: boolean;
 }
 
 export default function EventGrid({
@@ -17,6 +18,7 @@ export default function EventGrid({
   onBook,
   onRetry,
   onReset,
+  canBook = true,
 }: EventGridProps) {
   if (loading) {
     return (
@@ -66,7 +68,12 @@ export default function EventGrid({
   return (
     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {events.map((event) => (
-        <EventCard key={event._id} event={event} onBook={onBook} />
+        <EventCard
+          key={event._id}
+          event={event}
+          onBook={onBook}
+          canBook={canBook}
+        />
       ))}
     </div>
   );
