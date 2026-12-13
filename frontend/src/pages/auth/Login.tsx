@@ -1,3 +1,4 @@
+import authService from "@/services/auth.service";
 import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
@@ -29,15 +30,15 @@ export default function Login() {
 
     try {
       setLoading(true);
-      await login({ email: email.trim(), password });
+      await login(data);
 
-      const from = location.state?.from || "/events";
-      const bookingEventId = location.state?.bookingEventId;
+      const currentUser = await authService.getMe();
 
-      navigate(from, {
-        replace: true,
-        state: bookingEventId ? { bookingEventId } : null,
-      });
+      if (currentUser.role === "admin") {
+        navigate("/admin");
+      } else {
+        navigate("/events");
+      }
     } catch (err) {
       setError(getErrorMessage(err, "Unable to sign in."));
     } finally {
