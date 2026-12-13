@@ -77,13 +77,13 @@ export const adminService = {
   },
 
   async getBookings(): Promise<AdminBooking[]> {
-    const { data } = await api.get("/events/bookings");
+    const { data } = await api.get("/admin/bookings");
     console.log("GET bookings:", data);
     return unwrapList<AdminBooking>(data, ["bookings", "data"]);
   },
 
   async getUsers(): Promise<AdminUser[]> {
-    const { data } = await api.get("/users");
+    const { data } = await api.get("/admin/users");
     return unwrapList<AdminUser>(data, ["users", "data"]);
   },
 };

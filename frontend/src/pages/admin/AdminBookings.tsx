@@ -34,7 +34,7 @@ export default function AdminBookings() {
         : "";
     const event =
       typeof b.event === "object"
-        ? `${b.event.name ?? ""} ${b.event.eventCode ?? ""}`
+        ? `${b.event?.name ?? ""} ${b.event?.eventCode ?? ""}`
         : "";
     return `${user} ${event} ${b.status} ${b._id}`
       .toLowerCase()
@@ -107,7 +107,7 @@ export default function AdminBookings() {
                     </td>
                     <td className="px-5 py-4">
                       {typeof b.event === "object"
-                        ? b.event.name || "Event"
+                        ? b.event?.name || "Event"
                         : b.event}
                     </td>
                     <td className="px-5 py-4">{b.tickets}</td>
