@@ -1,27 +1,27 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 
-import Navbar from "../components/layout/Navbar";
-import Hero from "../components/events/Hero";
-import FilterBar from "../components/events/FilterBar";
-import EventGrid from "../components/events/EventGrid";
 import BookingDialog from "../components/events/BookingDialog";
+import EventGrid from "../components/events/EventGrid";
+import FilterBar from "../components/events/FilterBar";
+import Hero from "../components/events/Hero";
+import Navbar from "../components/layout/Navbar";
 
 import { useAuth } from "../context/AuthContext";
-import { eventService } from "../services/event.service";
 import { mockEvents } from "../data/mockEvents";
 import { useDebounce } from "../hooks/useDebounce";
+import { eventService } from "../services/event.service";
 
-import type { IEvent, EventFilters } from "../types/event.types";
+import type { EventFilters, IEvent } from "../types/event.types";
 
 const emptyFilters: EventFilters = {
   name: "",
-  venue: "",
   category: "",
   date: "",
-  minPrice: undefined,
-  maxPrice: undefined,
+  venue: "",
+  minPrice: "",
+  maxPrice: "",
 };
 
 const getFiltersFromParams = (params: URLSearchParams): EventFilters => ({
@@ -29,8 +29,8 @@ const getFiltersFromParams = (params: URLSearchParams): EventFilters => ({
   venue: params.get("venue") || "",
   category: params.get("category") || "",
   date: params.get("date") || "",
-  minPrice: params.has("minPrice") ? Number(params.get("minPrice")) : undefined,
-  maxPrice: params.has("maxPrice") ? Number(params.get("maxPrice")) : undefined,
+  minPrice: params.get("minPrice") || "",
+  maxPrice: params.get("maxPrice") || "",
 });
 
 export default function Home() {
@@ -50,11 +50,6 @@ export default function Home() {
 
   const debouncedName = useDebounce(filters.name, 400);
   const debouncedVenue = useDebounce(filters.venue, 400);
-
-  const categories = useMemo(
-    () => [...new Set(events.map((event) => event.category))].sort(),
-    [events],
-  );
 
   // Restore booking dialog after login.
   useEffect(() => {
@@ -128,19 +123,19 @@ export default function Home() {
           const eventDate = event.dateTime.slice(0, 10);
           const matchesDate = !filters.date || eventDate === filters.date;
 
-          const matchesMinPrice =
-            filters.minPrice === undefined || event.price >= filters.minPrice;
+          const matchesMin =
+            filters.minPrice === "" || event.price >= Number(filters.minPrice);
 
-          const matchesMaxPrice =
-            filters.maxPrice === undefined || event.price <= filters.maxPrice;
+          const matchesMax =
+            filters.maxPrice === "" || event.price <= Number(filters.maxPrice);
 
           return (
             matchesName &&
             matchesVenue &&
             matchesCategory &&
             matchesDate &&
-            matchesMinPrice &&
-            matchesMaxPrice
+            matchesMin &&
+            matchesMax
           );
         });
 
@@ -258,11 +253,8 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-white">
       <Navbar />
-
       <Hero />
-
       <FilterBar
-        categories={categories}
         filters={filters}
         onChange={setFilters}
         onSearch={() => updateUrl(filters)}

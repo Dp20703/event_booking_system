@@ -11,7 +11,7 @@ function AppRoutes() {
   return (
     <Routes>
       {/* Public routes */}
-      <Route path="/" element={<Navigate to="/events" replace />} />
+      <Route path="/" element={<Navigate to="/home" replace />} />
       <Route path="/events" element={<Events />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />

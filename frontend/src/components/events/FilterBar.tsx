@@ -1,21 +1,7 @@
-import { format } from "date-fns";
-import { CalendarDays, MapPin, Search, X } from "lucide-react";
-import { useState } from "react";
 import type { EventFilters } from "../../types/event.types";
-import { Button } from "../ui/button";
-import { Calendar } from "../ui/calendar";
-import { Input } from "../ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../ui/select";
+import { EVENT_CATEGORIES } from "../../types/event.types";
 
-interface Props {
-  categories: string[];
+interface FilterBarProps {
   filters: EventFilters;
   onChange: (filters: EventFilters) => void;
   onSearch: () => void;
@@ -23,100 +9,134 @@ interface Props {
 }
 
 export default function FilterBar({
-  categories,
   filters,
   onChange,
   onSearch,
   onClear,
-}: Props) {
-  const [dateOpen, setDateOpen] = useState(false);
+}: FilterBarProps) {
+  const updateFilter = (key: keyof EventFilters, value: string) => {
+    onChange({
+      ...filters,
+      [key]: value,
+    });
+  };
 
   return (
-    <div className="relative z-10 mx-auto -mt-16 max-w-7xl px-5">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xl shadow-indigo-950/10 dark:border-slate-800 dark:bg-slate-900 md:p-5">
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-[1fr_1fr_1.2fr_auto]">
-          <Select
-            value={filters.category || "all"}
-            onValueChange={(value) =>
-              onChange({ ...filters, category: value === "all" ? "" : value })
-            }
-          >
-            <SelectTrigger aria-label="Filter by category">
-              <SelectValue placeholder="All categories" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All categories</SelectItem>
-              {categories.map((category) => (
-                <SelectItem key={category} value={category}>
-                  {category}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+    <section className="relative z-10 mx-auto -mt-8 max-w-7xl px-5">
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+        <div className="mb-5">
+          <h2 className="text-xl font-bold">Find Your Event</h2>
+          <p className="text-sm text-slate-500">
+            Search and filter upcoming events.
+          </p>
+        </div>
 
-          <Popover open={dateOpen} onOpenChange={setDateOpen}>
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                className="justify-start gap-2 font-normal"
-              >
-                <CalendarDays size={16} />
-                {filters.date
-                  ? format(new Date(`${filters.date}T00:00:00`), "dd MMM yyyy")
-                  : "Any date"}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="start">
-              <Calendar
-                mode="single"
-                selected={
-                  filters.date
-                    ? new Date(`${filters.date}T00:00:00`)
-                    : undefined
-                }
-                onSelect={(date) => {
-                  onChange({
-                    ...filters,
-                    date: date ? format(date, "yyyy-MM-dd") : "",
-                  });
-                  setDateOpen(false);
-                }}
-                initialFocus
-              />
-            </PopoverContent>
-          </Popover>
-
-          <div className="relative">
-            <MapPin
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-              size={17}
-            />
-            <Input
-              aria-label="Search venue"
-              placeholder="Search venue..."
-              value={filters.venue}
-              onChange={(e) => onChange({ ...filters, venue: e.target.value })}
-              className="pl-10"
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Event name */}
+          <div>
+            <label className="mb-2 block text-sm font-semibold">
+              Event Name
+            </label>
+            <input
+              type="text"
+              placeholder="Search event name"
+              value={filters.name}
+              onChange={(e) => updateFilter("name", e.target.value)}
+              className="w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 outline-none focus:border-violet-500 dark:border-slate-700"
             />
           </div>
 
-          <Button
-            onClick={onSearch}
-            className="gap-2 bg-violet-600 hover:bg-violet-700"
-          >
-            <Search size={17} /> Search
-          </Button>
+          {/* Venue */}
+          <div>
+            <label className="mb-2 block text-sm font-semibold">Venue</label>
+            <input
+              type="text"
+              placeholder="Enter venue"
+              value={filters.venue}
+              onChange={(e) => updateFilter("venue", e.target.value)}
+              className="w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 outline-none focus:border-violet-500 dark:border-slate-700"
+            />
+          </div>
+
+          {/* Category */}
+          <div>
+            <label className="mb-2 block text-sm font-semibold">Category</label>
+            <select
+              value={filters.category}
+              onChange={(e) => updateFilter("category", e.target.value)}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 outline-none focus:border-violet-500 dark:border-slate-700 dark:bg-slate-900"
+            >
+              <option value="">All Categories</option>
+              {EVENT_CATEGORIES.map((category) => (
+                <option key={category} value={category}>
+                  {category.charAt(0).toUpperCase() + category.slice(1)}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Date */}
+          <div>
+            <label className="mb-2 block text-sm font-semibold">
+              Event Date
+            </label>
+            <input
+              type="date"
+              value={filters.date}
+              onChange={(e) => updateFilter("date", e.target.value)}
+              className="w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 outline-none focus:border-violet-500 dark:border-slate-700"
+            />
+          </div>
+
+          {/* Minimum price */}
+          <div>
+            <label className="mb-2 block text-sm font-semibold">
+              Minimum Price (₹)
+            </label>
+            <input
+              type="number"
+              min="0"
+              placeholder="Min price"
+              value={filters.minPrice}
+              onChange={(e) => updateFilter("minPrice", e.target.value)}
+              className="w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 outline-none focus:border-violet-500 dark:border-slate-700"
+            />
+          </div>
+
+          {/* Maximum price */}
+          <div>
+            <label className="mb-2 block text-sm font-semibold">
+              Maximum Price (₹)
+            </label>
+            <input
+              type="number"
+              min="0"
+              placeholder="Max price"
+              value={filters.maxPrice}
+              onChange={(e) => updateFilter("maxPrice", e.target.value)}
+              className="w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 outline-none focus:border-violet-500 dark:border-slate-700"
+            />
+          </div>
         </div>
 
-        <div className="mt-3 flex justify-end">
+        <div className="mt-5 flex flex-wrap justify-end gap-3">
           <button
+            type="button"
             onClick={onClear}
-            className="inline-flex items-center gap-1 text-sm text-slate-500 transition hover:text-violet-600"
+            className="rounded-lg border border-slate-300 px-5 py-2 text-sm font-semibold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
           >
-            <X size={14} /> Clear filters
+            Clear Filters
+          </button>
+
+          <button
+            type="button"
+            onClick={onSearch}
+            className="rounded-lg bg-violet-600 px-6 py-2 text-sm font-semibold text-white hover:bg-violet-700"
+          >
+            Search Events
           </button>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
