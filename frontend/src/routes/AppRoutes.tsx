@@ -5,22 +5,23 @@ import Register from "../pages/auth/Register";
 import MyBookings from "../pages/bookings/MyBookings";
 import Events from "../pages/events/Events";
 import NotFound from "../pages/NotFound";
-import Home from "../pages/Home";
 
 function AppRoutes() {
   return (
     <Routes>
-      {/* Public routes */}
-      <Route path="/" element={<Navigate to="/home" replace />} />
+      {/* Main events page */}
+      <Route path="/" element={<Navigate to="/events" replace />} />
+      <Route path="/home" element={<Navigate to="/events" replace />} />
       <Route path="/events" element={<Events />} />
+
+      {/* Authentication */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
-      <Route path="/home" element={<Home />} />
 
-      {/* Authenticated route */}
+      {/* User bookings */}
       <Route path="/my-bookings" element={<MyBookings />} />
 
-      {/* 404 route */}
+      {/* 404 */}
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

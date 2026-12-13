@@ -1,4 +1,4 @@
-import mongoose, { Schema, Document } from "mongoose";
+import mongoose, { Document, Schema } from "mongoose";
 
 export interface IEvent extends Document {
   eventCode: string;
@@ -37,6 +37,8 @@ const EventSchema = new Schema<IEvent>(
     category: {
       type: String,
       required: [true, "Category is required"],
+      enum: ["concert", "conference", "sports", "theatre"],
+      lowercase: true,
       trim: true,
     },
 

@@ -22,126 +22,161 @@ const emptyFilters: EventFilters = {
   maxPrice: "",
 };
 
+const readFiltersFromUrl = (params: URLSearchParams): EventFilters => ({
+  name: params.get("name") || "",
+  venue: params.get("venue") || "",
+  category: params.get("category") || "",
+  date: params.get("date") || "",
+  minPrice: params.get("minPrice") || "",
+  maxPrice: params.get("maxPrice") || "",
+});
+
+const areFiltersEqual = (a: EventFilters, b: EventFilters): boolean =>
+  a.name === b.name &&
+  a.venue === b.venue &&
+  a.category === b.category &&
+  a.date === b.date &&
+  a.minPrice === b.minPrice &&
+  a.maxPrice === b.maxPrice;
+
 export default function Events() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
 
+  const initialFilters = readFiltersFromUrl(searchParams);
+
+  const [filters, setFilters] = useState<EventFilters>(initialFilters);
+  const [appliedFilters, setAppliedFilters] =
+    useState<EventFilters>(initialFilters);
+
   const [events, setEvents] = useState<IEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedEvent, setSelectedEvent] = useState<IEvent | null>(null);
 
-  const readFiltersFromUrl = (params: URLSearchParams): EventFilters => ({
-    name: params.get("name") || "",
-    venue: params.get("venue") || "",
-    category: params.get("category") || "",
-    date: params.get("date") || "",
-    minPrice: params.get("minPrice") || "",
-    maxPrice: params.get("maxPrice") || "",
-  });
+  // Update URL when Search is clicked.
+  const updateUrl = (nextFilters: EventFilters) => {
+    const params = new URLSearchParams();
 
-  const [filters, setFilters] = useState<EventFilters>(() =>
-    readFiltersFromUrl(searchParams),
-  );
+    Object.entries(nextFilters).forEach(([key, value]) => {
+      if (value.trim()) {
+        params.set(key, value.trim());
+      }
+    });
 
-  const updateUrl = useCallback(
-    (next: EventFilters) => {
-      const params = new URLSearchParams();
-
-      Object.entries(next).forEach(([key, value]) => {
-        if (value.trim()) {
-          params.set(key, value.trim());
-        }
-      });
-
+    if (params.toString() !== searchParams.toString()) {
       setSearchParams(params, { replace: true });
-    },
-    [setSearchParams],
-  );
+    }
+  };
 
+  // Filter sample events when the backend is unavailable.
+  const getMockEvents = useCallback(() => {
+    return mockEvents.filter((event) => {
+      const matchesName =
+        !appliedFilters.name ||
+        event.name.toLowerCase().includes(appliedFilters.name.toLowerCase());
+
+      const matchesVenue =
+        !appliedFilters.venue ||
+        event.venue.toLowerCase().includes(appliedFilters.venue.toLowerCase());
+
+      const matchesCategory =
+        !appliedFilters.category ||
+        event.category.toLowerCase() === appliedFilters.category.toLowerCase();
+
+      const matchesDate =
+        !appliedFilters.date ||
+        event.dateTime.slice(0, 10) === appliedFilters.date;
+
+      const matchesMin =
+        appliedFilters.minPrice === "" ||
+        event.price >= Number(appliedFilters.minPrice);
+
+      const matchesMax =
+        appliedFilters.maxPrice === "" ||
+        event.price <= Number(appliedFilters.maxPrice);
+
+      return (
+        matchesName &&
+        matchesVenue &&
+        matchesCategory &&
+        matchesDate &&
+        matchesMin &&
+        matchesMax
+      );
+    });
+  }, [appliedFilters]);
+
+  // Fetch events from the backend.
   const fetchEvents = useCallback(async () => {
     setLoading(true);
     setError("");
 
     try {
-      const result = await eventService.getEvents(filters);
+      const result = await eventService.getEvents(appliedFilters);
       setEvents(result);
     } catch (err: unknown) {
-      const error = err as {
-        response?: { data?: { message?: string } };
+      const apiError = err as {
+        response?: {
+          data?: {
+            message?: string;
+          };
+        };
       };
 
-      if (!error.response) {
-        const mock = mockEvents.filter((event) => {
-          const matchesName =
-            !filters.name ||
-            event.name.toLowerCase().includes(filters.name.toLowerCase());
-
-          const matchesVenue =
-            !filters.venue ||
-            event.venue.toLowerCase().includes(filters.venue.toLowerCase());
-
-          const matchesCategory =
-            !filters.category ||
-            event.category.toLowerCase() === filters.category;
-
-          const matchesDate =
-            !filters.date || event.dateTime.slice(0, 10) === filters.date;
-
-          const matchesMin =
-            filters.minPrice === "" || event.price >= Number(filters.minPrice);
-
-          const matchesMax =
-            filters.maxPrice === "" || event.price <= Number(filters.maxPrice);
-
-          return (
-            matchesName &&
-            matchesVenue &&
-            matchesCategory &&
-            matchesDate &&
-            matchesMin &&
-            matchesMax
-          );
-        });
-
-        setEvents(mock);
+      if (!apiError.response) {
+        setEvents(getMockEvents());
         toast.info("Showing sample events. The server is unavailable.");
       } else {
-        setError(error.response.data?.message || "Unable to load events.");
+        setEvents([]);
+        setError(
+          apiError.response.data?.message ||
+            "Unable to load events. Please try again.",
+        );
       }
     } finally {
       setLoading(false);
     }
-  }, [filters]);
+  }, [appliedFilters, getMockEvents]);
 
+  // Fetch when applied filters change.
   useEffect(() => {
     void fetchEvents();
   }, [fetchEvents]);
 
-  // Update URL after searching.
+  // Apply filters.
   const handleSearch = () => {
     updateUrl(filters);
-    void fetchEvents();
+    setAppliedFilters({ ...filters });
   };
 
-  // Reset all filters.
+  // Clear filters and reload all events.
   const clearFilters = () => {
     setFilters(emptyFilters);
+    setAppliedFilters(emptyFilters);
     setSearchParams({}, { replace: true });
   };
 
-  // Restore filters when using browser back/forward.
+  // Restore filters when browser Back/Forward is used.
   useEffect(() => {
-    setFilters(readFiltersFromUrl(searchParams));
-  }, [readFiltersFromUrl]);
+    const urlFilters = readFiltersFromUrl(searchParams);
 
-  // Open the requested booking after login.
+    setFilters((current) =>
+      areFiltersEqual(current, urlFilters) ? current : urlFilters,
+    );
+
+    setAppliedFilters((current) =>
+      areFiltersEqual(current, urlFilters) ? current : urlFilters,
+    );
+  }, [searchParams]);
+
+  // Open a booking requested before login.
   useEffect(() => {
     const bookingEventId = location.state?.bookingEventId;
 
-    if (!user || !bookingEventId || !events.length) return;
+    if (!user || !bookingEventId || loading) return;
 
     const event = events.find((item) => item._id === bookingEventId);
 
@@ -153,8 +188,17 @@ export default function Events() {
       replace: true,
       state: null,
     });
-  }, [user, events, location, navigate]);
+  }, [
+    user,
+    events,
+    loading,
+    location.state,
+    location.pathname,
+    location.search,
+    navigate,
+  ]);
 
+  // Handle Book Now.
   const handleBook = (event: IEvent) => {
     if (event._id.startsWith("mock-")) {
       toast.warning("Sample events cannot be booked.");
@@ -177,6 +221,7 @@ export default function Events() {
     setSelectedEvent(event);
   };
 
+  // Update seats after successful booking.
   const handleBookingSuccess = (eventId: string, tickets: number) => {
     setEvents((current) =>
       current.map((event) =>
